@@ -1,176 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
-    <link rel='stylesheet' href='/static/css/normalize.min.css'>
-    <title>复制</title>
-    <script src="/static/js/jquery-2.0.0.min.js"></script>
-    <script src="/static/js/clipboard.min.js"></script>
-
-    <style type="text/css">
-        table {
-            border-collapse: collapse;
-            margin: 0 auto;
-            text-align: left;
-        }
-
-        table td, table th {
-            border: 1px solid #cad9ea;
-            color: #666;
-            height: 60px;
-            width: 20px;
-        }
-
-        /*table thead th {*/
-        /*    background-color: #CCE8EB;*/
-        /*    width: 400px;*/
-        /*}*/
-
-        table tr:nth-child(odd) {
-            background: #fff;
-        }
-
-        table tr:nth-child(even) {
-            background: #F5FAFA;
-        }
-    </style>
-    <script type="text/javascript">
-        //显示详细信息
-        // 复制的方法
-        function copyText(text) { // text: 要复制的内容， callback: 回调
-            var tag = document.createElement('input');
-            tag.setAttribute('id', 'cp_hgz_input');
-            tag.value = text;
-            document.getElementsByTagName('body')[0].appendChild(tag);
-            document.getElementById('cp_hgz_input').select();
-            document.execCommand('copy');
-            document.getElementById('cp_hgz_input').remove();
-            alert('复制成功');
-        }
-
-
-        function copyline(ths) {
-            var prev = $(ths).parent().prevAll()
-            var txt = $(prev[1]).text();
-            copyText(txt);
-
-
-        }
-
-        function copyEvent(ths) {
-            var prev = $(ths).parent().prevAll()
-            var num = $(prev[0]).text();
-
-            var clipboard = new ClipboardJS('.item_'+num);
-            clipboard.on('success', function(e) {
-                alert('复制成功');
-                e.clearSelection();
-            });
-
-            console.log('work')
-        }
-
-
-
-        function showtable() {
-
-            console.log("click");
-            var pwd = $("#pwd").val();
-            var count = $("#count").val();
-
-            $.ajax({
-                url: "/paste",
-                type: "POST",
-                data: {"password": pwd, "count": count},
-                contentType: "application/x-www-form-urlencoded",
-                success: function (data) {
-
-                    console.log(data);
-                    var add = $(".add");
-                    add.empty();
-                    //创建表
-                    var table = document.createElement("table");
-                    //利用bootstrap给表增加样式
-                    table.classList = "table table-hover table-striped"
-                    //创建首行表头
-                    var tableHead = table.insertRow(0);
-                    //首行添加内容
-                    tableHead.insertCell(0).innerHTML = "序号";
-                    tableHead.insertCell(1).innerHTML = "操作";
-
-                    tableHead.insertCell(2).innerHTML = "内容";
-                    tableHead.insertCell(3).innerHTML = "时间";
-
-
-                    //表加进div容器
-                    add.append(table);
-                    //表内容
-                    var ret_data = data.ret_data
-                    for (let i = 0; i < ret_data.length; i++) {
-                        let tr = table.insertRow(i + 1);//第二行开始
-                        //行内容
-                        tr.insertCell(0).innerHTML = ret_data[i].id;
-                        var txt = ret_data[i].text;
-                        var txt_esc = escape(txt);
-                        var num = ret_data[i].id;
-                        // console.log(typeof(txt));
-                        // var t = '<a data-clipboard-text="'+txt+' " class="'+'item_'+i+'" onclick="copyEvent(this)">复制</a>';
-                        var t = `<a data-clipboard-text=\"${txt}\" class="item_${num}" onclick="copyEvent(this)">复制</a>`;
-                        console.log(t);
-                        tr.insertCell(1).innerHTML = t;
-                        tr.insertCell(2).innerHTML = txt;
-                        tr.insertCell(3).innerHTML = ret_data[i].updated;
-
-
-                    }
-
-                },
-                fail: function (data) {
-                    var add = $(".add");
-                    add.empty();
-                    console.log("上传失败");
-                }
-            })
-
-            console.log('done');
-        }
-    </script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文字记录 · 七牛图床</title>
+  <link rel="stylesheet" href="/static/css/entry.css">
 </head>
 <body>
-
-
-<div align="center">
-    <br>
-    <button id="back_bt">返回复制</button>
-    <br>
-    <br>
-    <div>
-        <p>输入密码：<input type="password" id="pwd" name="pwd"> 数量:<input type="text" id="count" name="count"
-                                                                            value="10">
-            <button type="button" class="list_bt" onclick="showtable()">查询</button>
-        </p>
-        <div class="add"></div>
-
-        <table id='EmoplyList'>
-
-        </table>
-
-    </div>
-
-
-</div>
-
-
-<script type="text/javascript">
-    var submitBTN = document.getElementById("back_bt");
-
-    submitBTN.onclick = function (event) {
-        window.location.href = "/copy";
-
-    }
+<main>
+  <nav><strong>七牛图床</strong><a href="/">文件上传</a><a href="/copy">文字粘贴</a></nav>
+  <h1>文字记录</h1>
+  <form class="row query" action="/paste" method="post">
+    <label>密码
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <label>条数
+      <input type="number" name="count" min="1" value="10" inputmode="numeric" required>
+    </label>
+    <button>查询</button>
+  </form>
+  <div id="notice" role="status"></div>
+  <section aria-label="查询结果"></section>
+</main>
+<script src="/static/js/entry.js"></script>
+<script>
+const records = document.querySelector('section');
+form.addEventListener('submit', () => records.replaceChildren());
+handleSubmit('正在查询…', ({ret_data: items}) => {
+  if (!items?.length) return notify('没有查到记录，请检查密码或确认已保存文字。');
+  notify('共 ' + items.length + ' 条记录');
+  for (const item of items) {
+    const article = document.createElement('article');
+    const header = document.createElement('div');
+    header.className = 'row';
+    const info = document.createElement('small');
+    info.textContent = '#' + item.id + ' · ' + item.updated;
+    const button = document.createElement('button');
+    button.textContent = '复制';
+    button.onclick = () => copyText(item.text, '已复制第 ' + item.id + ' 条记录。');
+    const content = document.createElement('p');
+    content.textContent = item.text;
+    header.append(info, button);
+    article.append(header, content);
+    records.append(article);
+  }
+});
 </script>
 </body>
-
+</html>

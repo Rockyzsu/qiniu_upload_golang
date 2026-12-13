@@ -1,400 +1,78 @@
-<!DOCTYPE html>
-<html lang='zh-cn'>
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset='UTF-8'>
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
-    <title>七牛图床 - 文件上传</title>
-
-    <link rel='stylesheet' href='/static/css/normalize.min.css'>
-    <script src="/static/js/jquery-2.0.0.min.js"></script>
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'lucida grande', 'lucida sans unicode', lucida, helvetica, 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
-            align-items: center;
-            display: flex;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        #container {
-            max-width: 400px;
-            flex-basis: 100%;
-            margin: 0 auto;
-            background: #FFF;
-            border-radius: 10px;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-            -webkit-box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        #container #hero-img {
-            width: 100%;
-            height: 200px;
-            background: #007bff;
-        }
-
-        #container #profile-img {
-            /*width: 160px;*/
-            width: 80%;
-            /*height: 160px;*/
-            margin: -80px auto 0 auto;
-        }
-
-        #container #profile-img img {
-            width: 100%;
-            /*width: 300px;*/
-            margin: 0 auto;
-            background: #FFF;
-            border-radius: 10%;
-        }
-
-        #container #content {
-            text-align: center;
-            width: 320px;
-            margin: 0 auto;
-            padding: 0 0 20px 0;
-        }
-
-        #container #content h1 {
-            font-size: 29px;
-            font-weight: 500;
-            margin: 30px 0 0 0;
-        }
-
-        #container #content p {
-            font-size: 18px;
-            font-weight: 400;
-            line-height: 1.4;
-            color: #666;
-            margin: 15px 0 40px 0;
-        }
-
-        #container #content a {
-            color: #CCC;
-            font-size: 14px;
-            margin: 0 10px;
-            transition: color .3s ease-in-out;
-            -webkit-transition: color .3s ease-in-out;
-            line-height: 40px;
-        }
-
-        #container #content a:hover {
-            color: #007bff;
-        }
-
-        .btn {
-            background: none repeat scroll 0 0 #1BA1E2;
-            border: 0 none;
-            border-radius: 2px;
-            color: #FFFFFF !important;
-            cursor: pointer;
-            font-family: "Open Sans", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", Arial, Verdana, Tahoma, sans-serif;
-            font-size: 14px;
-            padding: 6px 10%;
-        }
-
-        .btn:hover, .yanshibtn:hover {
-            background: none repeat scroll 0 0 #9B59B6;
-            border: 0 none;
-            border-radius: 2px;
-            color: #FFFFFF !important;
-            cursor: pointer;
-            font-family: "Open Sans", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", Arial, Verdana, Tahoma, sans-serif;
-            font-size: 14px;
-            padding: 8px 10%;
-        }
-
-        .imgType {
-            display: none;
-        }
-
-        #images img {
-            width: 100%
-        }
-
-        #imgurl input {
-            width: 100%
-        }
-
-        #imgurl, #progress {
-            display: none;
-        }
-
-        .wrapper {
-            font-size: 18px;
-            font-weight: 400;
-            line-height: 1.4;
-            color: #666;
-            margin: 15px 20px 20px 0;
-        }
-
-        .img {
-            border-radius: 250px;
-        }
-
-        .url_input {
-            width: auto;
-            border: none;
-        }
-
-        .upload-btn {
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(27, 161, 226, 0.85), rgba(0, 123, 255, 0.85));
-            color: #FFF;
-            font-size: 18px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
-            transition: transform .2s ease, box-shadow .2s ease;
-            outline: none;
-            margin-bottom: 20px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .upload-btn:hover {
-            transform: scale(1.08);
-            box-shadow: 0 12px 26px rgba(0, 123, 255, 0.55);
-        }
-
-        .upload-btn:active {
-            transform: scale(0.96);
-        }
-
-        .upload-btn.upload-disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .file-wrapper.upload-disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .file-wrapper.upload-disabled .file-btn {
-            box-shadow: none;
-        }
-
-        .file-wrapper {
-            display: inline-block;
-            cursor: pointer;
-        }
-
-        .file-btn {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 130px;
-            height: 130px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, rgba(27, 161, 226, 0.85), rgba(0, 123, 255, 0.85));
-            color: #FFF;
-            font-size: 75px;
-            font-weight: 300;
-            line-height: 1;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
-            transition: transform .2s ease, box-shadow .2s ease;
-            outline: none;
-        }
-
-        .file-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 26px rgba(0, 123, 255, 0.55);
-        }
-
-        .file-btn:active {
-            transform: scale(0.96);
-        }
-
-        #bt_file {
-            position: absolute;
-            width: 0;
-            height: 0;
-            opacity: 0;
-        }
-
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文件上传 · 七牛图床</title>
+  <link rel="stylesheet" href="/static/css/entry.css">
 </head>
 <body>
-<div id='container'>
-    <div id='hero-img'>
+<main>
+  <nav><strong>七牛图床</strong><a href="/copy">文字粘贴</a><a href="/paste">文字记录</a></nav>
+  <h1>文件上传</h1>
+  <form action="/" method="post" enctype="multipart/form-data">
+    <label class="drop">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+      </svg>
+      <strong>选择文件</strong>
+      <small>也可拖入单个文件或粘贴截图</small>
+      <input type="file" name="file" required>
+    </label>
+    <button disabled>上传文件</button>
+  </form>
+  <div id="notice" role="status"></div>
+  <div id="result" hidden>
+    <div class="row">
+      <input readonly aria-label="文件链接">
+      <button type="button">复制链接</button>
     </div>
-    <div id='profile-img'>
-        <img alt="公众号" src='static/ai_engineer.png' id="imgLoading"
-             class="Rotation img" title="显示与隐藏"/>
-    </div>
-    <div id='content'>
-        <h2>七牛图床上传</h2>
-        <h5>
-          简约 七牛图片上传<br>
-          <span style='color:red'>
-            提供有偿部署，关注公众号<br>
-          后台回复：七牛部署
-          </span>
-        </h5>
-        <div id="progress">
-            <progress max="100" value="0" id="pg"></progress>
-        </div>
-        <p class="imgType" id="imgType"></p>
-        <br>
-        <br>
-        <form id="uploadForm">
-            <label class="file-wrapper" id="file-wrapper" for="bt_file">
-                <span class="file-btn">+</span>
-                <input type="file" id="bt_file" name="file">
-            </label>
-            <br>
-        </form>
+  </div>
+</main>
+<script src="/static/js/entry.js"></script>
+<script>
+const file = form.elements.file;
+const drop = file.parentElement;
+const result = document.querySelector('#result');
+const link = result.querySelector('input');
+const submit = form.querySelector('button');
 
-
-        <div class="wrapper">
-            <button id="bt_upload" class="upload-btn">上传</button>
-            <p>生成的链接</p>
-            <!--            <label for="txt_content"></label>-->
-            <input id="txt_content" type="text" value="" class="url_input">
-
-        </div>
-    </div>
-
-
-</div>
-
+file.onchange = () => {
+  const item = file.files[0];
+  drop.querySelector('strong').textContent = item ? item.name : '选择文件';
+  drop.querySelector('small').textContent = item
+    ? Math.ceil(item.size / 1024).toLocaleString() + ' KB · 点击重新选择'
+    : '也可拖入单个文件或粘贴截图';
+  result.hidden = true;
+  submit.disabled = !item;
+  notify('');
+};
+drop.ondragover = event => {
+  event.preventDefault();
+  if (!file.disabled) drop.classList.add('drag');
+};
+drop.ondragleave = () => drop.classList.remove('drag');
+drop.ondrop = document.onpaste = event => {
+  drop.classList.remove('drag');
+  const files = (event.dataTransfer || event.clipboardData).files;
+  if (!files.length) return;
+  event.preventDefault();
+  if (file.disabled) return;
+  if (files.length !== 1) return notify('请一次选择一个文件。', true);
+  file.files = files;
+  file.onchange();
+};
+link.onclick = () => link.select();
+result.querySelector('button').onclick = () => copyText(link.value);
+handleSubmit('正在上传…', async data => {
+  if (!data.data) return notify(data.message || '上传失败，请重试。', true);
+  link.value = data.data;
+  form.reset();
+  file.onchange();
+  result.hidden = false;
+  if (data.code !== 0) return notify(data.message, true);
+  await copyText(link.value, '上传成功，链接已复制。');
+});
+</script>
 </body>
-
-
-<script type="text/javascript">
-
-
-
-    function browserRedirect() {
-        var sUserAgent = navigator.userAgent.toLowerCase();
-        var bIsIpad = sUserAgent.match(/ipad/i) === 'ipad';
-        var bIsIphone = sUserAgent.match(/iphone os/i) === 'iphone os';
-        var bIsMidp = sUserAgent.match(/midp/i) === 'midp';
-        var bIsUc7 = sUserAgent.match(/rv:1.2.3.4/i) === 'rv:1.2.3.4';
-        var bIsUc = sUserAgent.match(/ucweb/i) === 'web';
-        var bIsCE = sUserAgent.match(/windows ce/i) === 'windows ce';
-        var bIsWM = sUserAgent.match(/windows mobile/i) === 'windows mobile';
-        var bIsAndroid = sUserAgent.match(/android/i) === 'android';
-        if (bIsIpad || bIsIphone || bIsMidp || bIsUc7 || bIsUc || bIsCE || bIsWM || bIsAndroid) {
-            return 1;
-        }
-    }
-
-    $(document).ready(function () {
-        $('#imgLoading').click(function () {
-            $("#imgContent").toggle();
-        });
-    });
-</script>
-
-<script type="text/javascript">
-    function jsCopy() {
-        // 使用按钮复制
-        var input_str = document.getElementById("txt_content");
-        input_str.select()
-        document.execCommand("Copy"); //执行浏览器复制命令
-        if (browserRedirect()) {
-            alert('设备类型为手机，有一定几率复制失败！请查看剪切板是否成功复制');
-        } else {
-            alert("已复制好，可贴粘。");
-        }
-    }
-</script>
-
-<script type="text/javascript">
-    var submitBTN = document.getElementById("bt_upload");
-    var uploadFormEl = document.getElementById("uploadForm");
-    var fileInput = document.getElementById("bt_file");
-    var fileWrap = document.getElementById("file-wrapper");
-
-    function setUploadLocked(locked) {
-        submitBTN.disabled = locked;
-        if (locked) {
-            uploadFormEl.setAttribute("data-locked", "1");
-            submitBTN.classList.add("upload-disabled");
-            fileWrap.classList.add("upload-disabled");
-        } else {
-            uploadFormEl.removeAttribute("data-locked");
-            submitBTN.classList.remove("upload-disabled");
-            fileWrap.classList.remove("upload-disabled");
-        }
-    }
-
-    // 上传进行中禁止再次选择文件（拦截 label 与 input 的点击）
-    function blockWhileUploading(e) {
-        if (uploadFormEl.hasAttribute("data-locked")) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-    }
-    fileWrap.addEventListener("click", blockWhileUploading, true);
-    fileInput.addEventListener("click", blockWhileUploading, true);
-
-    submitBTN.onclick = function (event) {
-        if (submitBTN.disabled) {
-            return;
-        }
-        setUploadLocked(true);
-        // 注意这里是 onclick 函数
-        console.log("click");
-        var formData = new FormData($("#uploadForm")[0]);
-
-        $.ajax({
-            url: "/",
-            type: "POST",
-            data: formData,
-            cache: false,
-            processData: false,
-            contentType: false,
-            success: function (data) {
-                // console.log(data);
-                var url = data.data;
-
-                if (data.code !== 0) {
-                    alert(data.message)
-
-                } else {
-
-                    var input_str = document.getElementById("txt_content");
-                    $("#txt_content").val(url);
-                    input_str.value = url;
-                    input_str.select()
-                    document.execCommand("Copy"); //执行浏览器复制命令
-                    if (browserRedirect()) {
-                        alert('设备类型为手机，有一定几率复制失败！请查看剪切板是否成功复制');
-                    } else {
-                        alert("已复制好，可贴粘。");
-                    }
-                }
-                setUploadLocked(false);
-            },
-            fail: function (data) {
-                alert("上传失败");
-                console.log("上传失败");
-                setUploadLocked(false);
-            }
-        })
-
-    }
-</script>
-
 </html>
