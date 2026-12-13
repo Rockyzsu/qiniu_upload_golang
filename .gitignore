@@ -160,4 +160,8 @@ upload/
 *.png
 *.jpg
 *.sh
+!/build.sh
+/qiniu
+/.qiniu.lock
+/qiniu_log*.txt
 *.json
