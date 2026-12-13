@@ -66,7 +66,7 @@ Linux 构建并启动（需要 Go、gcc、pkg-config 和 libxml2 开发库）：
 
 ```bash
 # Debian / Ubuntu 安装构建依赖
-sudo apt install build-essential pkg-config libxml2-dev util-linux iproute2 python3
+sudo apt install build-essential pkg-config libxml2-dev util-linux
 # 先配置 service/config.json 和上文的七牛环境变量
 bash build.sh         # 编译成功后停止旧进程，用 nohup 后台启动
 bash build.sh build   # 仅构建，输出 ./qiniu
@@ -76,7 +76,7 @@ bash build.sh run     # 构建并前台启动，Ctrl+C 停止
 
 脚本可从任意目录调用，自动切换到项目目录。`service/config.json` 除数据库字段外还需配置 `HttpPort`（监听端口）和 `AuthPassword`（访问密码）。低于 1024 的端口需要相应权限，普通用户可使用 8080。启动时保留环境变量，`GIN_MODE` 默认使用 `release`。
 
-请用运行服务的同一用户部署。脚本用 Python 3 读取 `HttpPort`，用 `ss` 查找监听进程，并通过 `/proc` 核对项目归属。默认部署会向旧进程发送 SIGTERM，10 秒后同一进程仍在监听时会发送 SIGKILL。端口仍被占用或无法确认进程归属时，脚本打印监听信息并退出。后台启动后，脚本最多等待 10 秒，确认新 PID 已监听配置端口才报告成功。
+请用运行服务的同一用户部署。默认部署直接匹配当前项目目录下以 `./qiniu` 或其绝对路径启动的进程，执行 `kill`，3 秒后仍未退出时执行 `kill -9`。后台启动 1 秒后检查新进程是否存活，不检查监听端口。
 
 后台标准输出和错误按启动日期追加到项目根目录的 `qiniu_logYYYY-MM-DD.txt`，跨天运行时继续使用同一文件。
 
