@@ -2,11 +2,13 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	"qiniu/audit"
 	"qiniu/controllers"
 )
 
 func Router() *gin.Engine {
-	router := gin.Default()
+	router := gin.New()
+	router.Use(audit.New(gin.DefaultWriter).Middleware(), gin.Recovery())
 	// 大文件上传：超过该内存大小(64MB)则写入磁盘临时文件，防止内存耗尽
 	router.MaxMultipartMemory = 64 << 20
 	// 配置加载模板路径

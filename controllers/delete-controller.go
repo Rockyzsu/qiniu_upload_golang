@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"qiniu/audit"
 	"qiniu/service"
 )
 
@@ -15,7 +16,7 @@ func DeleteImage(ctx *gin.Context) {
 
 	if ctx.Request.Method == "POST" {
 		pwd := ctx.PostForm("password")
-		if pwd != service.AuthPassword {
+		if !audit.Auth(ctx, pwd == service.AuthPassword) {
 			ctx.JSON(http.StatusOK, gin.H{
 				"ret_data": nil,
 				"status":   0,

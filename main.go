@@ -11,15 +11,27 @@ package main
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
 	_ "github.com/go-sql-driver/mysql"
+	"io"
 	"log"
 	"net/http"
+	"os"
 	"qiniu/router"
 	"qiniu/service"
 	"time"
 )
 
 func main() {
+	if err := os.MkdirAll("log", 0700); err != nil {
+		log.Fatal(err)
+	}
+	auditFile, err := os.OpenFile("log/audit.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer auditFile.Close()
+	gin.DefaultWriter = io.MultiWriter(os.Stdout, auditFile)
 	routerObj := router.Router()
 	srv := &http.Server{
 		Addr:              fmt.Sprintf("0.0.0.0:%d", service.Port),

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"qiniu/audit"
 	"qiniu/service"
 	"strconv"
 	"strings"
@@ -35,7 +36,7 @@ func GetHistoryText(ctx *gin.Context) {
 	} else {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 			if err != nil {
 				ctx.JSON(http.StatusBadRequest, gin.H{

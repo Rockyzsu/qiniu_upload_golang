@@ -3,6 +3,7 @@ package controllers
 import (
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"qiniu/audit"
 	"qiniu/service"
 	"strconv"
 )
@@ -14,7 +15,7 @@ func WalkImages(ctx *gin.Context) {
 		ctx.HTML(http.StatusOK, "totalImages.html", nil)
 	} else {
 		pwd := ctx.PostForm("password")
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			page := ctx.PostForm("page")
 			page_int, _ := strconv.Atoi(page)
 			imageList := service.Walkaround()

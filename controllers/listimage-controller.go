@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
+	"qiniu/audit"
 	"qiniu/service"
 	"strconv"
 )
@@ -15,7 +16,7 @@ func ListImageHistory(ctx *gin.Context) {
 	} else {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 			if err != nil {
 				ctx.JSON(http.StatusBadRequest, gin.H{
@@ -48,7 +49,7 @@ func ListFavHistory(ctx *gin.Context) {
 	} else {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 			if err != nil {
 				ctx.JSON(http.StatusBadRequest, gin.H{
@@ -85,7 +86,7 @@ func ListImageHistoryPageV2(ctx *gin.Context) {
 		page := ctx.PostForm("page") //所有的数据
 		var page_count, page_int int
 
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 
 			if err != nil {
@@ -143,7 +144,7 @@ func ListImageHistoryV2(ctx *gin.Context) {
 	} else {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
-		if pwd == service.AuthPassword {
+		if audit.Auth(ctx, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 			if err != nil {
 				ctx.JSON(http.StatusBadRequest, gin.H{
