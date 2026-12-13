@@ -9,7 +9,8 @@ function notify(message, error = false) {
 async function copyText(value, message = '已复制') {
   try {
     await navigator.clipboard.writeText(value);
-    notify(message);
+    if (message || notice.classList.contains('error')) notify(message);
+    return true;
   } catch {
     const field = document.createElement('textarea');
     field.value = value;
@@ -20,8 +21,30 @@ async function copyText(value, message = '已复制') {
     try { copied = document.execCommand('copy'); }
     catch {}
     field.remove();
-    notify(copied ? message : '无法自动复制，请手动选择并复制。', !copied);
+    if (!copied || message || notice.classList.contains('error')) notify(copied ? message : '请手动复制', !copied);
+    return copied;
   }
+}
+
+function setupCopy(button, label, getValue) {
+  button.type = 'button';
+  button.className = 'copy-icon';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+    <g><rect x="8" y="8" width="13" height="13" rx="3"/>
+    <path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></g>
+    <path class="check" d="m4 12 5 5L20 6"/>
+  </svg>`;
+  let timer;
+  button.onclick = async () => {
+    clearTimeout(timer);
+    button.classList.remove('copied');
+    if (await copyText(getValue(), '')) {
+      button.classList.add('copied');
+      timer = setTimeout(() => button.classList.remove('copied'), 1500);
+    }
+  };
 }
 
 function handleSubmit(pending, success) {

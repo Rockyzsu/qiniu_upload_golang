@@ -69,9 +69,7 @@ function card(item) {
   const info = document.createElement('small');
   info.textContent = walk ? '' : '#' + item.id + ' · ' + item.updated;
   const copy = document.createElement('button');
-  copy.className = 'quiet';
-  copy.textContent = '复制';
-  copy.onclick = () => copyText(item.url);
+  setupCopy(copy, '复制链接', () => item.url);
   row.append(info, copy);
   if (preview || walk) {
     const del = document.createElement('button');

@@ -71,8 +71,7 @@ handleSubmit('正在查询…', ({ret_data: items, total_count, current_page}) =
     const info = document.createElement('small');
     info.textContent = '#' + item.id + ' · ' + item.updated;
     const button = document.createElement('button');
-    button.textContent = '复制';
-    button.onclick = () => copyText(item.text, '已复制第 ' + item.id + ' 条记录。');
+    setupCopy(button, '复制第 ' + item.id + ' 条记录', () => item.text);
     const content = document.createElement('p');
     content.textContent = item.text;
     header.append(info, button);

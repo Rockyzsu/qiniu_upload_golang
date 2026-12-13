@@ -1,31 +1,35 @@
 * { box-sizing: border-box }
-:root { --ink:#192e29; --green:#216957; --muted:#637570; --line:#dce5df; --wash:#edf5f0 }
-body { margin:0; color:var(--ink); background:#f6f8f5; font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif }
+:root { --ink:#1b2033; --accent:#5048d5; --muted:#646b80; --line:#e2e5ef; --wash:#eeefff }
+body { margin:0; color:var(--ink); background:#f6f7fb; font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif }
 header { background:white; border-bottom:1px solid var(--line) }
 .bar, nav, .row, .brand, .shortcuts, .shortcuts a { display:flex; align-items:center; gap:12px }
 .bar { max-width:1080px; padding:17px 24px; margin:auto; justify-content:space-between }
-a { color:var(--green); text-decoration:none; overflow-wrap:anywhere }
+a { color:var(--accent); text-decoration:none; overflow-wrap:anywhere }
 .brand { font-size:19px; font-weight:700; color:var(--ink); gap:10px }
 nav { gap:4px; font-size:14px }
 nav a { padding:7px 14px; border-radius:9px; color:var(--muted) }
-nav a:hover, nav [aria-current], .quiet { background:var(--wash); color:var(--green) }
+nav a:hover, nav [aria-current], .quiet { background:var(--wash); color:var(--accent) }
 nav [aria-current] { font-weight:650 }
 main { width:min(680px, 100% - 32px); margin:clamp(32px,8vh,84px) auto 60px }
 main:has(.grid) { width:min(940px, 100% - 32px) }
 h1 { margin:0 0 24px; font-size:clamp(25px,4vw,32px); letter-spacing:.04em; text-align:center }
 .subtitle { text-align:center; margin:-16px 0 30px; color:var(--muted); font-size:15px }
-.panel, .grid article, .shortcuts a { background:white; border:1px solid var(--line); border-radius:20px; padding:clamp(16px,4vw,28px); box-shadow:0 8px 28px #193b2e08 }
-button, input, textarea { font:inherit; color:inherit; width:100%; min-width:0; padding:11px 14px; border-radius:10px; border:1px solid #cbd8d2; background:white }
+.panel, .grid article, .shortcuts a { background:white; border:1px solid var(--line); border-radius:20px; padding:clamp(16px,4vw,28px); box-shadow:0 8px 28px #2526520b }
+button, input, textarea { font:inherit; color:inherit; width:100%; min-width:0; padding:11px 14px; border-radius:10px; border:1px solid #cfd3e1; background:white }
 label { font-size:14px; font-weight:550 }
 label input { margin-top:6px; font-size:16px; font-weight:400 }
 textarea { display:block; resize:vertical; min-height:140px }
 #text { padding:0; border:0; line-height:1.85 }
-button { background:var(--green); color:white; border:0; cursor:pointer; font-weight:550 }
+button { background:var(--accent); color:white; border:0; cursor:pointer; font-weight:550 }
 button:hover { filter:brightness(.92) }
 button:disabled { opacity:.55; cursor:default; filter:none }
-:focus-visible, .drop:focus-within { outline:3px solid #70b699; outline-offset:3px }
+:focus-visible, .drop:focus-within { outline:3px solid #908afa; outline-offset:3px }
 .row { margin-top:16px }
 .row button { width:auto; flex:none }
+.row .copy-icon { display:grid; place-items:center; width:42px; height:42px; padding:0; color:var(--muted); background:transparent }
+.copy-icon svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.row .copy-icon:is(:hover,:focus-visible,.copied) { background:var(--wash); color:var(--accent); filter:none }
+.copy-icon:not(.copied) .check, .copy-icon.copied g { display:none }
 .row small, .query label:first-child { flex:1; min-width:0 }
 .query { align-items:end; max-width:680px; margin:auto }
 .count { width:6em }
@@ -33,22 +37,22 @@ small, #notice, output { color:var(--muted); font-size:14px; font-weight:400; ov
 #notice:not(:empty) { margin:16px 0; text-align:center }
 #notice.error, .danger { color:#ae372e }
 .danger { background:#fff0ee }
-.drop { position:relative; display:grid; justify-items:center; gap:7px; padding:40px 10px; text-align:center; background:#f5faf6; border:1.5px dashed #93b7aa; border-radius:14px }
-.drop:hover, .drop.drag { background:#e8f5eb; border-color:var(--green) }
+.drop { position:relative; display:grid; justify-items:center; gap:7px; padding:40px 10px; text-align:center; background:#f8f9ff; border:1.5px dashed #adb3dd; border-radius:14px }
+.drop:hover, .drop.drag { background:#eeefff; border-color:var(--accent) }
 .drop input { position:absolute; inset:0; height:100%; opacity:0; cursor:pointer; margin:0 }
 .drop strong { font-size:19px; overflow-wrap:anywhere; max-width:100%; margin-top:5px }
 .drop + button { margin-top:20px }
 .shortcuts { margin-top:18px }
 .shortcuts a { flex:1; padding:16px 20px; border-radius:14px; font-size:15px; color:var(--ink) }
-.shortcuts a:hover, .grid article:hover { border-color:#9ebfb0 }
-.shortcuts svg { width:21px; fill:none; stroke:var(--green); stroke-width:1.7; stroke-linecap:round }
+.shortcuts a:hover, .grid article:hover { border-color:#b2b4ea }
+.shortcuts svg { width:21px; fill:none; stroke:var(--accent); stroke-width:1.7; stroke-linecap:round }
 .shortcuts a::after { content:"›"; margin-left:auto; font:22px/1 system-ui; color:var(--muted) }
 article { margin-top:18px; border-top:1px solid var(--line); min-width:0 }
 article p { white-space:pre-wrap; overflow-wrap:anywhere; max-height:16rem; overflow:auto }
 .tabs { justify-content:center; margin-bottom:22px }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:16px; margin-top:22px }
 .grid article { margin:0; padding:14px; border-radius:14px; font-size:14px }
-.grid img { width:100%; height:215px; object-fit:contain; display:block; border-radius:8px; background:#f7f8f6; margin-bottom:12px }
+.grid img { width:100%; height:215px; object-fit:contain; display:block; border-radius:8px; background:#f7f8fc; margin-bottom:12px }
 .grid a:hover { text-decoration:underline }
 .pager { justify-content:center; flex-wrap:wrap }
 .pager input { width:5em }

@@ -1,25 +1,24 @@
 {{template "top" "文件上传"}}
-  <p class="subtitle">上传到七牛云，自动复制文件链接</p>
   <form class="panel" action="/" method="post" enctype="multipart/form-data">
     <label class="drop">
       <svg width="152" height="108" viewBox="0 0 152 108" aria-hidden="true">
-        <ellipse cx="76" cy="98" rx="52" ry="5" fill="#dae8df"/>
+        <ellipse cx="76" cy="98" rx="52" ry="5" fill="#e2e4f6"/>
         <g transform="rotate(11 86 50)">
           <rect x="49" y="12" width="78" height="70" rx="10" fill="#f7c481"/>
           <rect x="55" y="18" width="66" height="58" rx="6" fill="#ffe1af"/>
         </g>
         <g transform="rotate(-9 67 57)">
-          <rect x="23" y="21" width="89" height="70" rx="10" fill="white" stroke="#a9c8be"/>
-          <rect x="30" y="28" width="75" height="54" rx="5" fill="#d9efe9"/>
+          <rect x="23" y="21" width="89" height="70" rx="10" fill="white" stroke="#b5bbe0"/>
+          <rect x="30" y="28" width="75" height="54" rx="5" fill="#e6eaff"/>
           <circle cx="83" cy="43" r="8" fill="#ffb563"/>
-          <path d="M30 67 52 45Q55 42 58 45L96 82H35Q30 82 30 77Z" fill="#83bca7"/>
-          <path d="M45 82 79 56Q82 53 86 56L105 70V77Q105 82 100 82Z" fill="#38816b"/>
+          <path d="M30 67 52 45Q55 42 58 45L96 82H35Q30 82 30 77Z" fill="#a2aff8"/>
+          <path d="M45 82 79 56Q82 53 86 56L105 70V77Q105 82 100 82Z" fill="#656ad8"/>
         </g>
-        <circle cx="113" cy="78" r="19" fill="#216957" stroke="white" stroke-width="3"/>
+        <circle cx="113" cy="78" r="19" fill="#5048d5" stroke="white" stroke-width="3"/>
         <path d="M113 86V70m-7 7 7-7 7 7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <strong>选择文件</strong>
-      <small>也可拖入单个文件或粘贴截图</small>
+      <small></small>
       <input type="file" name="file" required>
     </label>
     <button disabled>上传文件</button>
@@ -28,7 +27,7 @@
   <div id="result" hidden>
     <div class="row">
       <input readonly aria-label="文件链接">
-      <button type="button">复制链接</button>
+      <button type="button" aria-label="复制链接"></button>
     </div>
   </div>
   <div class="shortcuts">
@@ -48,8 +47,8 @@ file.onchange = () => {
   const item = file.files[0];
   drop.querySelector('strong').textContent = item ? item.name : '选择文件';
   drop.querySelector('small').textContent = item
-    ? Math.ceil(item.size / 1024).toLocaleString() + ' KB · 点击重新选择'
-    : '也可拖入单个文件或粘贴截图';
+    ? Math.ceil(item.size / 1024).toLocaleString() + ' KB'
+    : '';
   result.hidden = true;
   submit.disabled = !item;
   notify('');
@@ -70,7 +69,7 @@ drop.ondrop = document.onpaste = event => {
   file.onchange();
 };
 link.onclick = () => link.select();
-result.querySelector('button').onclick = () => copyText(link.value);
+setupCopy(result.querySelector('button'), '复制链接', () => link.value);
 handleSubmit('正在上传…', async data => {
   if (!data.data) return notify(data.message || '上传失败，请重试。', true);
   link.value = data.data;
@@ -78,7 +77,7 @@ handleSubmit('正在上传…', async data => {
   file.onchange();
   result.hidden = false;
   if (data.code !== 0) return notify(data.message, true);
-  await copyText(link.value, '上传成功，链接已复制。');
+  await copyText(link.value, '链接已复制');
 });
 </script>
 </body>
