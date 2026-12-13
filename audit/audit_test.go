@@ -15,7 +15,8 @@ func TestEveryAttemptAndRequest(t *testing.T) {
 	var out bytes.Buffer
 	r := gin.New()
 	r.Use(New(&out).Middleware(), gin.Recovery())
-	r.POST("/auth", func(c *gin.Context) { Auth(c, false); Auth(c, true); c.Status(200) })
+	password := "submitted\"\n密码"
+	r.POST("/auth", func(c *gin.Context) { Auth(c, password, false); Auth(c, password, true); c.Status(200) })
 	for i := 0; i < 7; i++ {
 		req := httptest.NewRequest("POST", "/auth?password=secret", strings.NewReader("password=secret"))
 		req.RemoteAddr = "192.0.2.1:1234"
@@ -34,8 +35,14 @@ func TestEveryAttemptAndRequest(t *testing.T) {
 		}
 		if e["event"] == "request" {
 			requests++
+			if _, exists := e["password"]; exists {
+				t.Fatal("password included in request event")
+			}
 		} else {
 			auth++
+			if e["password"] != password {
+				t.Fatal("submitted password not preserved")
+			}
 			if e["peer_ip"] != "192.0.2.1" {
 				t.Fatal("trusted spoofed forwarding header")
 			}

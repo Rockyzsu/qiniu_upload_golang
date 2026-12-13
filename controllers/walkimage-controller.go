@@ -15,7 +15,7 @@ func WalkImages(ctx *gin.Context) {
 		ctx.HTML(http.StatusOK, "totalImages.html", nil)
 	} else {
 		pwd := ctx.PostForm("password")
-		if audit.Auth(ctx, pwd == service.AuthPassword) {
+		if audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
 			page := ctx.PostForm("page")
 			page_int, _ := strconv.Atoi(page)
 			imageList := service.Walkaround()

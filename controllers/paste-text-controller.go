@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-//临时粘贴板
+// 临时粘贴板
 func CopyTextIndex(ctx *gin.Context) {
 	//上传　前台
 	ctx.HTML(http.StatusOK, "paste.html", nil)
@@ -28,7 +28,7 @@ func HandlerCopyContent(ctx *gin.Context) {
 	}
 }
 
-//临时粘贴板
+// 临时粘贴板
 func GetHistoryText(ctx *gin.Context) {
 	//　获取历史记录
 	if ctx.Request.Method == "GET" {
@@ -36,7 +36,7 @@ func GetHistoryText(ctx *gin.Context) {
 	} else {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
-		if audit.Auth(ctx, pwd == service.AuthPassword) {
+		if audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
 			if err != nil {
 				ctx.JSON(http.StatusBadRequest, gin.H{

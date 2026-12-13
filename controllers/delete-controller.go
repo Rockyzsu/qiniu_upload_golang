@@ -16,7 +16,7 @@ func DeleteImage(ctx *gin.Context) {
 
 	if ctx.Request.Method == "POST" {
 		pwd := ctx.PostForm("password")
-		if !audit.Auth(ctx, pwd == service.AuthPassword) {
+		if !audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
 			ctx.JSON(http.StatusOK, gin.H{
 				"ret_data": nil,
 				"status":   0,

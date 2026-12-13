@@ -1,4 +1,4 @@
-// Package audit records requests and authentication decisions without request data.
+// Package audit records requests and authentication decisions, including submitted passwords.
 package audit
 
 import (
@@ -70,9 +70,9 @@ func (r *Recorder) write(c *gin.Context, kind string, extra map[string]interface
 }
 
 // Auth must wrap every password decision; each call emits its own event.
-func Auth(c *gin.Context, success bool) bool {
+func Auth(c *gin.Context, password string, success bool) bool {
 	if value, ok := c.Get(recorderKey); ok {
-		value.(*Recorder).write(c, "authentication", map[string]interface{}{"success": success})
+		value.(*Recorder).write(c, "authentication", map[string]interface{}{"success": success, "password": password})
 	}
 	return success
 }
