@@ -136,25 +136,36 @@ func GetImageRecordByCount(startCount int, count int) HIST {
 
 type TEXTList []model.ContentText
 
-func GetTextHistory(count int) TEXTList {
-	rows, err := DB.Query(fmt.Sprintf("select id,text,updated from tb_content order by id desc limit %d", count))
+func GetTextHistory(page, count int) (TEXTList, int, int, error) {
+	tx, err := DB.Begin()
 	if err != nil {
-		log.Println("查询text失败")
+		return nil, 0, 0, err
 	}
-
-	var texts TEXTList
+	defer tx.Rollback()
+	var total int
+	if err := tx.QueryRow("SELECT COUNT(*) FROM tb_content").Scan(&total); err != nil {
+		return nil, 0, 0, err
+	}
+	if total == 0 {
+		return TEXTList{}, 0, 1, nil
+	}
+	if last := (total-1)/count + 1; page > last {
+		page = last
+	}
+	rows, err := tx.Query("SELECT id, text, updated FROM tb_content ORDER BY id DESC LIMIT ? OFFSET ?", count, (page-1)*count)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	defer rows.Close()
+	texts := TEXTList{}
 	for rows.Next() {
 		var text model.ContentText
-		err = rows.Scan(&text.Id, &text.Text, &text.Updated)
-		if err != nil {
-			log.Println("读取text失败")
+		if err := rows.Scan(&text.Id, &text.Text, &text.Updated); err != nil {
+			return nil, 0, 0, err
 		}
-
 		texts = append(texts, text)
 	}
-
-	return texts
-
+	return texts, total, page, rows.Err()
 }
 
 func UpdateContent(text string) bool {

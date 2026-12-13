@@ -3,21 +3,67 @@
     <label>密码
       <input type="password" name="password" autocomplete="current-password" required>
     </label>
-    <label class="count">条数
-      <input type="number" name="count" min="1" value="10" inputmode="numeric" required>
+    <label class="count">每页条数
+      <input type="number" name="count" min="1" max="100" value="10" inputmode="numeric" required>
     </label>
     <button>查询</button>
+    <input type="hidden" name="page" value="1">
   </form>
   <div id="notice" role="status"></div>
   <section aria-label="查询结果"></section>
+  <div id="pages" hidden>
+    <div class="row pager" role="group" aria-label="文字记录分页">
+      <button class="quiet" id="prev">上一页</button>
+      <input type="number" min="1" inputmode="numeric" aria-label="页码" required>
+      <span></span>
+      <button id="jump">跳转</button>
+      <button class="quiet" id="next">下一页</button>
+    </div>
+  </div>
 </main>
 <script src="/static/js/entry.js"></script>
 <script>
 const records = document.querySelector('section');
-form.addEventListener('submit', () => records.replaceChildren());
-handleSubmit('正在查询…', ({ret_data: items}) => {
-  if (!items?.length) return notify('没有查到记录，请检查密码或确认已保存文字。');
-  notify('共 ' + items.length + ' 条记录');
+const pages = document.querySelector('#pages');
+const number = pages.querySelector('input');
+const prev = pages.querySelector('#prev');
+const next = pages.querySelector('#next');
+let current = 1;
+
+function go(page) {
+  if (form.elements.password.disabled) return;
+  number.value = page;
+  if (!number.reportValidity()) return;
+  form.elements.page.value = page;
+  form.requestSubmit();
+  form.elements.page.value = 1;
+}
+prev.onclick = () => go(current - 1);
+next.onclick = () => go(current + 1);
+pages.querySelector('#jump').onclick = () => go(number.value);
+number.onkeydown = event => {
+  if (event.key === 'Enter') go(number.value);
+};
+form.oninput = () => {
+  records.replaceChildren();
+  pages.hidden = true;
+  notify('');
+};
+handleSubmit('正在查询…', ({ret_data: items, total_count, current_page}) => {
+  records.replaceChildren();
+  pages.hidden = true;
+  if (!items) return notify('密码错误，请重新输入。', true);
+  if (!items.length) return notify('暂无文字记录。');
+  current = current_page;
+  const total = Math.ceil(total_count / Number(form.elements.count.value));
+  number.value = current;
+  number.max = total;
+  pages.querySelector('span').textContent = '/ ' + total + ' 页';
+  prev.disabled = current === 1;
+  next.disabled = current === total;
+  pages.hidden = total <= 1;
+  notify('共 ' + total_count + ' 条记录 · 第 ' + current + ' / ' + total + ' 页');
+  if (notice.getBoundingClientRect().top < 0) notice.scrollIntoView();
   for (const item of items) {
     const article = document.createElement('article');
     const header = document.createElement('div');

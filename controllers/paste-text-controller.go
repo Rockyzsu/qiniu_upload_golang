@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"qiniu/audit"
@@ -37,20 +36,26 @@ func GetHistoryText(ctx *gin.Context) {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
 		if audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
-			count_int, err := strconv.Atoi(count)
-			if err != nil {
+			size, sizeErr := strconv.Atoi(count)
+			page, pageErr := strconv.Atoi(ctx.DefaultPostForm("page", "1"))
+			if sizeErr != nil || pageErr != nil || size < 1 || size > 100 || page < 1 {
 				ctx.JSON(http.StatusBadRequest, gin.H{
 					"ret_data": nil,
 				})
 				return
 			}
-			ret := service.GetTextHistory(count_int)
+			ret, total, current, err := service.GetTextHistory(page, size)
+			if err != nil {
+				ctx.JSON(http.StatusInternalServerError, gin.H{"ret_data": nil})
+				return
+			}
 			ctx.JSON(http.StatusOK, gin.H{
-				"ret_data": ret,
+				"ret_data":     ret,
+				"total_count":  total,
+				"current_page": current,
 			})
 
 		} else {
-			fmt.Println("error")
 			ctx.JSON(http.StatusOK, gin.H{
 				"ret_data": nil,
 			})
