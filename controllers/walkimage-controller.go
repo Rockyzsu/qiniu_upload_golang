@@ -17,10 +17,23 @@ func WalkImages(ctx *gin.Context) {
 		pwd := ctx.PostForm("password")
 		if audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
 			page := ctx.PostForm("page")
-			page_int, _ := strconv.Atoi(page)
+			page_int, err := strconv.Atoi(page)
+			if page != "" && (err != nil || page_int < 0) {
+				ctx.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
 			imageList := service.Walkaround()
-			ret_image_list := imageList[PAGENUM*page_int : PAGENUM*(page_int+1)]
-			ctx.JSON(http.StatusOK, gin.H{"TotalImage": ret_image_list})
+			total := len(imageList)
+			if page_int > total/PAGENUM {
+				ctx.JSON(http.StatusOK, gin.H{"TotalImage": []string{}, "total_count": total})
+				return
+			}
+			start := page_int * PAGENUM
+			end := start + PAGENUM
+			if end > total {
+				end = total
+			}
+			ctx.JSON(http.StatusOK, gin.H{"TotalImage": imageList[start:end], "total_count": total})
 		} else {
 			ctx.JSON(http.StatusOK, gin.H{
 				"ret_data": nil,

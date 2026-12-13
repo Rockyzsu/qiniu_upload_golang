@@ -1,0 +1,36 @@
+{{define "top"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.}} · 七牛图床</title>
+  <link rel="stylesheet" href="/static/css/entry.css">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#216957"/>
+      <circle cx="24" cy="11" r="4" fill="#ffca83"/>
+      <path fill="white" d="M5 26 14 11l6 10 3-4 8 9z"/>
+    </svg>七牛图床
+  </a>
+  <nav aria-label="主导航">
+    <a href="/" {{if eq . "文件上传"}}aria-current="page"{{end}}>上传</a>
+    <a href="/list" {{if or (eq . "图片记录") (eq . "我的收藏") (eq . "图片预览") (eq . "全部图片") (eq . "删除图片")}}aria-current="page"{{end}}>图片</a>
+    <a href="/copy" {{if eq . "文字粘贴"}}aria-current="page"{{end}}>文字粘贴</a>
+    <a href="/paste" {{if eq . "文字记录"}}aria-current="page"{{end}}>文字记录</a>
+  </nav>
+</div></header>
+<main>
+<h1>{{.}}</h1>
+{{end}}
+{{define "imagesNav"}}
+<nav class="tabs" aria-label="图片管理">
+  <a href="/list" {{if eq . "图片记录"}}aria-current="page"{{end}}>记录</a>
+  <a href="/fav" {{if eq . "我的收藏"}}aria-current="page"{{end}}>收藏</a>
+  <a href="/l2" {{if eq . "图片预览"}}aria-current="page"{{end}}>预览</a>
+  <a href="/walk" {{if eq . "全部图片"}}aria-current="page"{{end}}>全部</a>
+  <a href="/d" {{if eq . "删除图片"}}aria-current="page"{{end}}>删除</a>
+</nav>
+{{end}}

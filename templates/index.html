@@ -1,19 +1,22 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>文件上传 · 七牛图床</title>
-  <link rel="stylesheet" href="/static/css/entry.css">
-</head>
-<body>
-<main>
-  <nav><strong>七牛图床</strong><a href="/copy">文字粘贴</a><a href="/paste">文字记录</a></nav>
-  <h1>文件上传</h1>
-  <form action="/" method="post" enctype="multipart/form-data">
+{{template "top" "文件上传"}}
+  <p class="subtitle">上传到七牛云，自动复制文件链接</p>
+  <form class="panel" action="/" method="post" enctype="multipart/form-data">
     <label class="drop">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+      <svg width="152" height="108" viewBox="0 0 152 108" aria-hidden="true">
+        <ellipse cx="76" cy="98" rx="52" ry="5" fill="#dae8df"/>
+        <g transform="rotate(11 86 50)">
+          <rect x="49" y="12" width="78" height="70" rx="10" fill="#f7c481"/>
+          <rect x="55" y="18" width="66" height="58" rx="6" fill="#ffe1af"/>
+        </g>
+        <g transform="rotate(-9 67 57)">
+          <rect x="23" y="21" width="89" height="70" rx="10" fill="white" stroke="#a9c8be"/>
+          <rect x="30" y="28" width="75" height="54" rx="5" fill="#d9efe9"/>
+          <circle cx="83" cy="43" r="8" fill="#ffb563"/>
+          <path d="M30 67 52 45Q55 42 58 45L96 82H35Q30 82 30 77Z" fill="#83bca7"/>
+          <path d="M45 82 79 56Q82 53 86 56L105 70V77Q105 82 100 82Z" fill="#38816b"/>
+        </g>
+        <circle cx="113" cy="78" r="19" fill="#216957" stroke="white" stroke-width="3"/>
+        <path d="M113 86V70m-7 7 7-7 7 7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <strong>选择文件</strong>
       <small>也可拖入单个文件或粘贴截图</small>
@@ -27,6 +30,10 @@
       <input readonly aria-label="文件链接">
       <button type="button">复制链接</button>
     </div>
+  </div>
+  <div class="shortcuts">
+    <a href="/list"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15" cy="9" r="1.5"/><path d="m3 17 6-6 8 9"/></svg>图片记录</a>
+    <a href="/copy"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>文字粘贴</a>
   </div>
 </main>
 <script src="/static/js/entry.js"></script>

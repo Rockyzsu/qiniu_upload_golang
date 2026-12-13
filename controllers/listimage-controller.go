@@ -84,7 +84,7 @@ func ListImageHistoryPageV2(ctx *gin.Context) {
 		pwd := ctx.PostForm("password")
 		count := ctx.PostForm("count")
 		page := ctx.PostForm("page") //所有的数据
-		var page_count, page_int int
+		page_int := 1
 
 		if audit.Auth(ctx, pwd, pwd == service.AuthPassword) {
 			count_int, err := strconv.Atoi(count)
@@ -96,26 +96,23 @@ func ListImageHistoryPageV2(ctx *gin.Context) {
 				})
 				return
 			}
-			total_count := service.TotalCount()
-			if page == "" {
-				page_count = total_count
-				page_int = 1
-
-			} else {
-				page_int, _ = strconv.Atoi(page)
-				page_count = int((float64(total_count)/float64(count_int) - float64(page_int) + 1) * float64(count_int))
+			if page != "" {
+				page_int, err = strconv.Atoi(page)
 			}
-
-			if page_count <= 0 {
-				ctx.JSON(http.StatusOK, gin.H{
-					//"ret_data":     reversed_hist,
-					"status": -1,
-					//"total_count":  total_count,
-					//"current_page": page_int,
-				})
+			if err != nil || page_int < 1 || count_int < 1 {
+				ctx.AbortWithStatus(http.StatusBadRequest)
+				return
+			}
+			total_count := service.TotalCount()
+			if total_count == 0 || page_int-1 > (total_count-1)/count_int {
+				ctx.JSON(http.StatusOK, gin.H{"status": -1})
 				return
 			}
 
+			page_count := total_count - (page_int-1)*count_int
+			if count_int > page_count {
+				count_int = page_count
+			}
 			hist := service.GetImageRecordByCount(page_count, count_int)
 			var reversed_hist service.HIST
 			for i := len(hist) - 1; i >= 0; i-- {

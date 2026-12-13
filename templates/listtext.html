@@ -1,20 +1,9 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>文字记录 · 七牛图床</title>
-  <link rel="stylesheet" href="/static/css/entry.css">
-</head>
-<body>
-<main>
-  <nav><strong>七牛图床</strong><a href="/">文件上传</a><a href="/copy">文字粘贴</a></nav>
-  <h1>文字记录</h1>
-  <form class="row query" action="/paste" method="post">
+{{template "top" "文字记录"}}
+  <form class="panel row query" action="/paste" method="post">
     <label>密码
       <input type="password" name="password" autocomplete="current-password" required>
     </label>
-    <label>条数
+    <label class="count">条数
       <input type="number" name="count" min="1" value="10" inputmode="numeric" required>
     </label>
     <button>查询</button>

@@ -1,0 +1,26 @@
+{{define "library"}}
+{{template "top" .}}
+{{template "imagesNav" .}}
+<form class="panel row query" method="post" action="{{if eq . "图片记录"}}/list{{else if eq . "我的收藏"}}/fav{{else if eq . "全部图片"}}/w{{else}}/jump{{end}}">
+  <label>访问密码<input type="password" name="password" autocomplete="current-password" required></label>
+  {{if ne . "全部图片"}}<label class="count">条数<input type="number" name="count" min="1" value="10" required></label>{{end}}
+  <button>查询</button>
+  <input type="hidden" name="page" value="{{if eq . "全部图片"}}0{{else}}1{{end}}">
+</form>
+<div id="notice" role="status"></div>
+<section class="grid" aria-label="图片列表"></section>
+<div hidden id="pages">
+  <div class="row pager">
+    <button class="quiet">上一页</button>
+    <input type="number" min="1" aria-label="页码">
+    <span></span>
+    <button>跳转</button>
+    <button class="quiet">下一页</button>
+  </div>
+</div>
+</main>
+<script src="/static/js/entry.js"></script>
+<script src="/static/js/library.js"></script>
+</body>
+</html>
+{{end}}

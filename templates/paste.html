@@ -1,17 +1,6 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>文字粘贴 · 七牛图床</title>
-  <link rel="stylesheet" href="/static/css/entry.css">
-</head>
-<body>
-<main>
-  <nav><strong>七牛图床</strong><a href="/">文件上传</a><a href="/paste">文字记录</a></nav>
-  <h1><label for="text">文字粘贴</label></h1>
-  <form action="/copycontent" method="post">
-    <textarea id="text" name="result" rows="8" placeholder="在这里输入或粘贴文字…" required></textarea>
+{{template "top" "文字粘贴"}}
+  <form class="panel" action="/copycontent" method="post">
+    <textarea aria-label="文字内容" id="text" name="result" rows="8" placeholder="在这里输入或粘贴文字…" required></textarea>
     <div class="row">
       <small>Ctrl / ⌘ + Enter 保存</small>
       <button>保存文字</button>
